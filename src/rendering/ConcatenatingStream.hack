@@ -4,43 +4,32 @@ namespace HTL\SGMLStream;
 use namespace HTL\SGMLStreamInterfaces;
 
 final class ConcatenatingStream implements SGMLStreamInterfaces\SnippetStream {
-  private vec<_Private\Chunk> $chunks;
-  private _Private\Chunk $lastChunk;
-
-  public function __construct()[] {
-    $this->lastChunk = new _Private\Chunk();
-    $this->chunks = vec[$this->lastChunk];
-  }
+  private string $buffer = '';
+  private vec<SGMLStreamInterfaces\Snippet> $snippets = vec[];
 
   public function addSafeSGML(string $safe_sgml)[write_props]: void {
-    $this->lastChunk->buf .= $safe_sgml;
+    $this->buffer .= $safe_sgml;
   }
 
   public function addSnippet(
     SGMLStreamInterfaces\Snippet $snippet,
   )[write_props]: void {
-    $this->lastChunk->setSnippet($snippet);
-    $this->lastChunk = new _Private\Chunk();
-    $this->chunks[] = $this->lastChunk;
+    $this->flushBuffer();
+    $this->snippets[] = $snippet;
   }
 
   public function collect()[write_props]: vec<SGMLStreamInterfaces\Snippet> {
-    $out = vec[];
-
-    foreach ($this->chunks as $chunk) {
-      if ($chunk->buf !== '') {
-        $out[] = new SGMLSnippet($chunk->buf);
-      }
-      $snippet = $chunk->getSnippet();
-      if ($snippet is nonnull) {
-        $out[] = $snippet;
-      }
-    }
-
-    $this->lastChunk = new _Private\Chunk();
-    $this->chunks = vec[$this->lastChunk];
-
+    $this->flushBuffer();
+    $out = $this->snippets;
+    $this->snippets = vec[];
     return $out;
+  }
+
+  private function flushBuffer()[write_props]: void {
+    if ($this->buffer !== '') {
+      $this->snippets[] = new SGMLSnippet($this->buffer);
+      $this->buffer = '';
+    }
   }
 
   public function streamOf(

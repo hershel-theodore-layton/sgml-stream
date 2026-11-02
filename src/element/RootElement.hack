@@ -254,9 +254,7 @@ abstract xhp class RootElement
       ) {
         $flattened[] = $child;
       } else if ($child is Traversable<_>) {
-        foreach (self::flattenTraversable($child) as $c) {
-          $flattened[] = $c;
-        }
+        self::flattenTraversable($child, inout $flattened);
       } else if ($child is nonnull) {
         $flattened[] = $child;
       }
@@ -267,23 +265,22 @@ abstract xhp class RootElement
 
   private static function flattenTraversable(
     Traversable<mixed> $mixed_children,
-  )[]: Traversable<XHPChild> {
+    inout vec<XHPChild> $flattened,
+  )[]: void {
     foreach ($mixed_children as $child) {
       if ($child is SGMLStreamInterfaces\FragElement) {
         foreach ($child->getFragChildren() as $c) {
-          yield $c;
+          $flattened[] = $c;
         }
       } else if (
         $child is SGMLStreamInterfaces\Streamable ||
         $child is SGMLStreamInterfaces\ToSGMLStringAsync
       ) {
-        yield $child;
+        $flattened[] = $child;
       } else if ($child is Traversable<_>) {
-        foreach (self::flattenTraversable($child) as $c) {
-          yield $c;
-        }
+        self::flattenTraversable($child, inout $flattened);
       } else if ($child is XHPChild) {
-        yield $child;
+        $flattened[] = $child;
       } else {
         invariant(
           $child is null,

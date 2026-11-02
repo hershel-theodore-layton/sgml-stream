@@ -4,7 +4,7 @@ namespace HTL\Project_uN8Tv71L8o0F\GeneratedTestChain;
 use namespace HTL\TestChain;
 use type HTL\Pragma\Pragmas;
 
-<<file: Pragmas(vec['PhaLinters', 'digest:5defaf532b0d00dd4936'])>>
+<<file: Pragmas(vec['PhaLinters', 'digest:c37771b979b6eb994895'])>>
 
 async function tests_async(
   TestChain\ChainController<\HTL\TestChain\Chain> $controller,
@@ -20,6 +20,7 @@ async function tests_async(
     )
     ->addTestGroup(\HTL\SGMLStream\Tests\bugs_in_flow_test<>)
     ->addTestGroup(\HTL\SGMLStream\Tests\concatenating_stream_test<>)
+    ->addTestGroup(\HTL\SGMLStream\Tests\flattening_semantics_test<>)
     ->addTestGroup(
       \HTL\SGMLStream\Tests\given_a_spread_of_declared_defaulted_set_attribute_to_valid_target_test<>,
     )
